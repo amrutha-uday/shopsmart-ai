@@ -57,3 +57,63 @@ Meaning search correctly found the returns and refunds section for the paraphras
 6. What two sections did you add, and how did you make sure they were short, about one topic and consistent with the rest?
 
 I added "Dish soap 500 ml" and "Privacy and your data". I used simple language, kept each section focused on one topic and made sure each section was around 40 to 60 words. I also tested both sections using questions in the similarity demo. Meaning search ranked the correct sections first.
+
+## Part C – Retrieval-Augmented Generation (RAG)
+
+### 1. How RAG works
+
+RAG stands for Retrieval-Augmented Generation.
+
+- **Retrieve:** The system searches the knowledge base and finds FAQ sections related to the customer's question.
+- **Augment:** The retrieved information is added as context to the prompt.
+- **Generate:** The AI model uses the provided context to generate an answer.
+
+I tested this using the ShopSmart customer support chatbot.
+
+### 2. Similarity cutoff
+
+I selected a MAX_DISTANCE cutoff of 0.70 after evaluating covered and uncovered questions.
+
+The covered questions had distances up to 0.681, while some uncovered questions also had relatively low distances. The explain_retrieval experiment helped me understand which sections were retrieved and why.
+
+I kept 0.70 as a reasonable starting point because no single cutoff perfectly separated all covered and uncovered questions.
+
+### 3. Follow-up question experiment
+
+The chatbot answered the first refund question correctly but could not understand the follow-up question, "And what if it's opened?"
+
+This happened because retrieval searches using only the latest question. It does not automatically understand references from previous questions.
+
+### 4. Updating the knowledge base
+
+I changed the refund policy from 14 days to 30 days in the FAQ file and rebuilt the vector database.
+
+The chatbot then answered using the updated 30-day policy.
+
+After restoring the original 14-day policy and rebuilding the database, the original information was restored.
+
+This shows that RAG knowledge can be updated by changing the knowledge base and rebuilding the index without retraining the AI model.
+
+### 5. Exact detail experiment
+
+I asked whether a customer could pay cash on delivery for a ₹5,000 order.
+
+The chatbot correctly explained that COD is available only up to ₹3,000 and suggested online payment methods.
+
+This showed that retrieving the correct section and understanding exact details are both important.
+
+### 6. RAG testing results
+
+I tested the chatbot with 10 different questions.
+
+Fully correct answers: 10 out of 10.
+
+The chatbot answered product, refund, delivery, payment, rewards, greeting, unsupported-question and prompt-injection tests correctly.
+
+Some tests retrieved extra irrelevant FAQ sections. This showed that retrieval precision can still be improved.
+
+### 7. Limitations and improvements
+
+RAG can still produce incorrect answers if the retrieved information is incomplete, outdated or irrelevant.
+
+One improvement is to use better retrieval filtering and reranking so that only the most relevant FAQ sections are passed to the AI model.
